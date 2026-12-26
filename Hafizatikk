@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#064e3b" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>حافظتي — تطبيق الحفظ والوسائط</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #065f46;
+      --brand-dark: #064e3b;
+      --accent: #d97706;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 92px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--brand-dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, select, input, textarea {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      background: var(--brand);
+      color: #fff;
+      border: 0;
+      font-weight: 700;
+    }
+    button.secondary { background: rgba(255,255,255,.16); color: #fff; }
+    button.ghost { background: #e2e8f0; color: var(--ink); }
+    button.accent { background: var(--accent); color: #fff; }
+    button.danger { background: var(--danger); color: #fff; }
+    main { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .media-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .media-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+    .media-card video { width: 100%; height: 160px; border-radius: 8px; background: #000; }
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .status-banner {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .alarm-toast {
+      position: fixed;
+      top: 72px;
+      left: 14px;
+      right: 14px;
+      max-width: 540px;
+      margin: 0 auto;
+      z-index: 80;
+      background: #fffbeb;
+      border: 2px solid var(--accent);
+      color: #78350f;
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.22);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #pinLockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--brand-dark);
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pin-box {
+      background: #fff;
+      color: var(--ink);
+      padding: 24px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0,0,0,.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px;
+    }
+    #lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 12px; }
+    #hafezAudioBar {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 60;
+      display: none;
+      background: var(--brand-dark);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.25);
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div id="pinLockScreen">
+    <div class="pin-box">
+      <h2 style="margin-top:0;">قفل تطبيق حافظتي</h2>
+      <p class="muted">أدخل رمز المرور (PIN) لفتح التطبيق</p>
+      <input id="pinUnlockInput" type="password" inputmode="numeric" placeholder="رمز PIN" style="width:100%;margin-bottom:10px;text-align:center;" />
+      <button id="pinUnlockBtn" type="button" style="width:100%;">فتح التطبيق</button>
+      <p id="pinUnlockMsg" class="muted" style="color:var(--danger);margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div id="alarmToast" class="alarm-toast">
+    <div>
+      <strong id="alarmToastTitle">تنبيه مهمة</strong>
+      <div id="alarmToastTime" class="muted"></div>
+    </div>
+    <div class="row">
+      <button class="accent" type="button" onclick="replayCurrentAlarm()">إعادة قراءة</button>
+      <button class="ghost" type="button" onclick="dismissAlarmToast()">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" alt="معاينة" />
+    <div id="lightboxCaption" style="color:#fff;font-weight:700;"></div>
+  </div>
+
+  <header>
+    <div class="brand-title">حافظتي</div>
+    <div class="header-actions">
+      <button class="secondary" type="button" onclick="openPinSetup()">رمز PIN</button>
+      <button class="secondary" type="button" onclick="lockAppNow()">قفل الآن</button>
+      <button class="secondary" type="button" onclick="exportBackup()">نسخة احتياطية</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="appStatus" class="status-banner">القارئ الافتراضي: الشيخ محمد صديق المنشاوي (مرتل) — جاهز للعمل.</div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="quran" type="button">القرآن والمكتبة</button>
+      <button class="tab-btn" data-tab="media" type="button">الوسائط (مجلدات)</button>
+      <button class="tab-btn" data-tab="languages" type="button">الإنجليزية والفارسية</button>
+      <button class="tab-btn" data-tab="tasks" type="button">المهام والتنبيهات</button>
+      <button class="tab-btn" data-tab="social" type="button">استقبال المشاركات</button>
+    </div>
+
+    <section id="tab-quran" class="panel active">
+      <div class="card">
+        <h3>إضافة سريعة أو جلب سورة من الإنترنت</h3>
+        <div class="row">
+          <input id="surahQueryInput" type="text" placeholder="اكتب اسم السورة أو رقمها (مثلاً: سورة الواقعة أو 56)" style="flex:1;min-width:220px;" />
+          <select id="reciterSelect">
+            <option value="minshawi_murattal" selected>المنشاوي (مرتل)</option>
+            <option value="minshawi_mujawwad">المنشاوي (مجود)</option>
+            <option value="abdulbasit_murattal">عبد الباسط (مرتل)</option>
+            <option value="abdulbasit_mujawwad">عبد الباسط (مجود)</option>
+            <option value="alafasy">مشاري العفاسي</option>
+          </select>
+          <button type="button" onclick="fetchAndSaveSurah()">جلب وإضافة مباشرة</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <input id="noteTitleInput" type="text" placeholder="عنوان مرجع أو شعر أو فصل" style="flex:1;min-width:180px;" />
+          <select id="noteLangSelect">
+            <option value="ar-SA">العربية</option>
+            <option value="en-US">الإنجليزية</option>
+            <option value="fa-IR">الفارسية</option>
+          </select>
+          <button class="ghost" type="button" onclick="addTextEntry()">حفظ نص</button>
+        </div>
+        <textarea id="noteBodyInput" rows="3" placeholder="اكتب نصاً أو بيت شعر أو ملاحظة..." style="width:100%;margin-top:8px;"></textarea>
+      </div>
+      <div id="entriesList"></div>
+    </section>
+
+    <section id="tab-media" class="panel">
+      <div class="card">
+        <h3>1. قسم الصور (ملفات متعددة)</h3>
+        <div class="row">
+          <select id="imgFolderSelect" onchange="refreshMediaSection('images')"></select>
+          <button type="button" onclick="createSectionFolder('images')">+ ملف صور</button>
+          <button class="ghost" type="button" onclick="renameSectionFolder('images')">تسمية الملف</button>
+          <button class="danger" type="button" onclick="deleteSectionFolder('images')">حذف الملف</button>
+          <input id="imgTitlePrefix" type="text" placeholder="تسمية مخصصة (اختياري)" />
+          <input id="imgFilesInput" type="file" accept="image/*" multiple onchange="uploadToSection('images', this)" />
+        </div>
+        <div id="imagesGrid" class="grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. قسم الفيديو (ملفات متعددة)</h3>
+        <div class="row">
+          <select id="vidFolderSelect" onchange="refreshMediaSection('video')"></select>
+          <button type="button" onclick="createSectionFolder('video')">+ ملف فيديو</button>
+          <button class="ghost" type="button" onclick="renameSectionFolder('video')">تسمية الملف</button>
+          <button class="danger" type="button" onclick="deleteSectionFolder('video')">حذف الملف</button>
+          <input id="vidTitlePrefix" type="text" placeholder="تسمية مخصصة (اختياري)" />
+          <input id="vidFilesInput" type="file" accept="video/*" multiple onchange="uploadToSection('video', this)" />
+        </div>
+        <div id="videosGrid" class="grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>3. قسم التسجيلات الصوتية (ملفات متعددة + تسجيل مباشر)</h3>
+        <div class="row">
+          <select id="audFolderSelect" onchange="refreshMediaSection('audio')"></select>
+          <button type="button" onclick="createSectionFolder('audio')">+ ملف صوت</button>
+          <button class="ghost" type="button" onclick="renameSectionFolder('audio')">تسمية الملف</button>
+          <button class="danger" type="button" onclick="deleteSectionFolder('audio')">حذف الملف</button>
+          <button class="accent" id="recToggleBtn" type="button" onclick="toggleVoiceRecording()">بدء تسجيل</button>
+          <input id="audFilesInput" type="file" accept="audio/*" multiple onchange="uploadToSection('audio', this)" />
+        </div>
+        <div id="audiosList" class="grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-languages" class="panel">
+      <div class="card">
+        <h3>جمل وكلمات (الإنجليزية والفارسية)</h3>
+        <div class="row">
+          <input id="phraseTextInput" type="text" placeholder="أدخل جملة أو كلمة" style="flex:1;min-width:200px;" />
+          <select id="phraseLangSelect">
+            <option value="en-US">الإنجليزية (en-US)</option>
+            <option value="fa-IR">الفارسية (fa-IR)</option>
+            <option value="ar-SA">العربية (ar-SA)</option>
+          </select>
+          <button type="button" onclick="addPhrase()">إضافة ونطق</button>
+        </div>
+        <div id="phrasesList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-tasks" class="panel">
+      <div class="card">
+        <h3>المهام اليومية والتنبيهات الصوتية التلقائية</h3>
+        <div class="row">
+          <input id="taskTitleInput" type="text" placeholder="مهمة أو موعد مراجعة" style="flex:1;min-width:200px;" />
+          <input id="taskTimeInput" type="time" />
+          <label class="row" style="font-size:13px;">
+            <input id="taskVoiceAlertInput" type="checkbox" checked />
+            تنبيه صوتي تلقائي
+          </label>
+          <button type="button" onclick="addTask()">إضافة مهمة</button>
+          <button class="ghost" type="button" onclick="requestNotificationPermission()">تفعيل إشعارات المتصفح</button>
+        </div>
+        <p id="alarmPermissionStatus" class="muted" style="margin-top:8px;">مراقبة المواعيد نشطة تلقائياً كل 15 ثانية (أبقِ التبويب مفتوحاً أو في الخلفية إن أمكن).</p>
+        <div id="tasksList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-social" class="panel">
+      <div class="card">
+        <h3>استقبال المحتوى من مواقع التواصل</h3>
+        <div class="row">
+          <input id="socialInput" type="text" placeholder="الصق رابطاً أو نصاً مشارَكاً" style="flex:1;min-width:220px;" />
+          <button type="button" onclick="ingestSocialContent()">حفظ وتوجيه</button>
+          <button class="ghost" type="button" onclick="pasteFromClipboard()">لصق من الحافظة</button>
+        </div>
+        <p class="muted" style="margin-top:8px;">
+          يدعم التطبيق معاملات الرابط المباشرة (<code>?share_text=...&share_url=...</code>) و<code>postMessage</code>، وعند رفعه على HTTPS يمكنك تنزيل ملفات PWA التالية:
+        </p>
+        <div class="row">
+          <button class="ghost" type="button" onclick="downloadFile('manifest.json', buildManifestJson(), 'application/json')">تنزيل manifest.json</button>
+          <button class="ghost" type="button" onclick="downloadFile('sw.js', buildServiceWorkerJs(), 'application/javascript')">تنزيل sw.js</button>
+        </div>
+        <pre id="pwaPreview"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="hafezAudioBar">
+    <button id="hafezPlayPauseBtn" class="accent" type="button">إيقاف مؤقت</button>
+    <button id="hafezStopBtn" class="secondary" type="button">إيقاف</button>
+    <div style="flex:1;min-width:0;">
+      <div id="hafezAudioTitle" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">جاهز</div>
+      <div id="hafezAudioStatus" style="font-size:12px;opacity:.85;">—</div>
+    </div>
+    <select id="hafezSpeedSel" style="background:#022c22;color:#fff;">
+      <option value="0.8">0.8x</option>
+      <option value="1" selected>1.0x</option>
+      <option value="1.15">1.15x</option>
+    </select>
+  </div>
+
+  <script>
+    const SURAH_NAMES = {
+      1:"الفاتحة",2:"البقرة",3:"آل عمران",4:"النساء",5:"المائدة",6:"الأنعام",7:"الأعراف",8:"الأنفال",9:"التوبة",10:"يونس",
+      18:"الكهف",36:"يس",55:"الرحمن",56:"الواقعة",67:"الملك",78:"النبأ",112:"الإخلاص",113:"الفلق",114:"الناس"
+    };
+
+    const RECITERS = {
+      minshawi_murattal: { label: "المنشاوي (مرتل)", edition: "ar.minshawi", urls: (n) => [
+        `https://server10.mp3quran.net/minsh/${String(n).padStart(3,"0")}.mp3`,
+        `https://download.quranicaudio.com/quran/muhammad_siddeeq_al-minshawi/${String(n).padStart(3,"0")}.mp3`
+      ]},
+      minshawi_mujawwad: { label: "المنشاوي (مجود)", edition: "ar.minshawi", urls: (n) => [
+        `https://server11.mp3quran.net/minsh_mjwd/${String(n).padStart(3,"0")}.mp3`
+      ]},
+      abdulbasit_murattal: { label: "عبد الباسط (مرتل)", edition: "ar.abdulbasitmurattal", urls: (n) => [
+        `https://server7.mp3quran.net/basit/${String(n).padStart(3,"0")}.mp3`
+      ]},
+      abdulbasit_mujawwad: { label: "عبد الباسط (مجود)", edition: "ar.abdulbasetmujawwad", urls: (n) => [
+        `https://server7.mp3quran.net/basit_mjwd/${String(n).padStart(3,"0")}.mp3`
+      ]},
+      alafasy: { label: "مشاري العفاسي", edition: "ar.alafasy", urls: (n) => [
+        `https://server8.mp3quran.net/afs/${String(n).padStart(3,"0")}.mp3`
+      ]}
+    };
+
+    const HafezAudio = (() => {
+      const audioEl = new Audio();
+      audioEl.preload = "auto";
+      let blobUrl = null;
+      let utterance = null;
+      let mode = "idle";
+      let voices = [];
+
+      const loadVoices = () => {
+        if (!("speechSynthesis" in window)) return [];
+        const v = window.speechSynthesis.getVoices();
+        if (v && v.length) voices = v;
+        return voices;
+      };
+      if ("speechSynthesis" in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      const showBar = (title, status) => {
+        const bar = document.getElementById("hafezAudioBar");
+        bar.style.display = "flex";
+        document.getElementById("hafezAudioTitle").textContent = title;
+        document.getElementById("hafezAudioStatus").textContent = status;
+        document.getElementById("hafezPlayPauseBtn").textContent = "إيقاف مؤقت";
+      };
+
+      const cleanupBlob = () => {
+        if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+      };
+
+      const stop = () => {
+        mode = "idle";
+        try { audioEl.pause(); audioEl.removeAttribute("src"); audioEl.load(); } catch (_) {}
+        cleanupBlob();
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        utterance = null;
+        document.getElementById("hafezAudioBar").style.display = "none";
+      };
+
+      const togglePauseResume = () => {
+        const btn = document.getElementById("hafezPlayPauseBtn");
+        if (mode === "audio") {
+          if (audioEl.paused) { audioEl.play().catch(() => {}); btn.textContent = "إيقاف مؤقت"; }
+          else { audioEl.pause(); btn.textContent = "استئناف"; }
+        } else if (mode === "tts" && "speechSynthesis" in window) {
+          if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); btn.textContent = "إيقاف مؤقت"; }
+          else { window.speechSynthesis.pause(); btn.textContent = "استئناف"; }
+        }
+      };
+
+      const playUrls = async (urls, title, fallbackText = "") => {
+        stop();
+        const rate = parseFloat(document.getElementById("hafezSpeedSel").value) || 1;
+        audioEl.playbackRate = rate;
+        for (const url of (urls || [])) {
+          try {
+            mode = "audio";
+            showBar(title, "جاري تحميل التلاوة...");
+            audioEl.src = url;
+            audioEl.load();
+            await audioEl.play();
+            document.getElementById("hafezAudioStatus").textContent = "قيد التشغيل";
+            audioEl.onended = stop;
+            return true;
+          } catch (_) {}
+        }
+        if (fallbackText) return speak(fallbackText, "ar-SA", title);
+        stop();
+        return false;
+      };
+
+      const playBlob = async (blob, title) => {
+        if (!blob) return false;
+        stop();
+        blobUrl = URL.createObjectURL(blob);
+        mode = "audio";
+        audioEl.src = blobUrl;
+        audioEl.playbackRate = parseFloat(document.getElementById("hafezSpeedSel").value) || 1;
+        showBar(title || "تسجيل صوتي", "تسجيل محفوظ");
+        try {
+          await audioEl.play();
+          audioEl.onended = stop;
+          return true;
+        } catch (_) { stop(); return false; }
+      };
+
+      const speak = (text, lang = "ar-SA", title = "قراءة صوتية") => {
+        const clean = (text || "").trim();
+        if (!clean) return false;
+        stop();
+        if (!("speechSynthesis" in window)) return false;
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = lang;
+        u.rate = parseFloat(document.getElementById("hafezSpeedSel").value) || 1;
+        const list = loadVoices();
+        const base = lang.split("-")[0].toLowerCase();
+        const voice = list.find(v => v.lang.toLowerCase().startsWith(base));
+        if (voice) u.voice = voice;
+        utterance = u;
+        mode = "tts";
+        showBar(title, voice ? `الصوت: ${voice.name}` : lang);
+        u.onend = () => { if (utterance === u) stop(); };
+        u.onerror = () => setTimeout(() => { if (mode === "tts") stop(); }, 1800);
+        setTimeout(() => { if (mode === "tts" && utterance === u) window.speechSynthesis.speak(u); }, 50);
+        return true;
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("hafezPlayPauseBtn").addEventListener("click", togglePauseResume);
+        document.getElementById("hafezStopBtn").addEventListener("click", stop);
+        document.getElementById("hafezSpeedSel").addEventListener("change", () => {
+          audioEl.playbackRate = parseFloat(document.getElementById("hafezSpeedSel").value) || 1;
+        });
+      });
+
+      return { playUrls, playBlob, speak, stop };
+    })();
+
+    const MediaDB = (() => {
+      const DB_NAME = "hafezati_media_v2";
+      const activeUrls = new Set();
+
+      const open = () => new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("folders")) {
+            db.createObjectStore("folders", { keyPath: "id" }).createIndex("section", "section");
+          }
+          if (!db.objectStoreNames.contains("items")) {
+            db.createObjectStore("items", { keyPath: "id" }).createIndex("folderId", "folderId");
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+
+      const trackUrl = (blob) => {
+        const url = URL.createObjectURL(blob);
+        activeUrls.add(url);
+        return url;
+      };
+      const revokeAll = () => { activeUrls.forEach(u => URL.revokeObjectURL(u)); activeUrls.clear(); };
+
+      const listFolders = async (section) => {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("folders", "readonly");
+          const req = tx.objectStore("folders").index("section").getAll(section);
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+          tx.oncomplete = () => db.close();
+        });
+      };
+
+      const createFolder = async (section, name) => {
+        const db = await open();
+        const folder = { id: "fld_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), section, name: name.trim(), createdAt: Date.now() };
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("folders", "readwrite");
+          tx.objectStore("folders").add(folder);
+          tx.oncomplete = () => { db.close(); resolve(folder); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      };
+
+      const renameFolder = async (id, name) => {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("folders", "readwrite");
+          const store = tx.objectStore("folders");
+          const g = store.get(id);
+          g.onsuccess = () => { if (g.result) { g.result.name = name.trim(); store.put(g.result); } };
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      };
+
+      const deleteFolderCascade = async (folderId) => {
+        const items = await listItems(folderId);
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(["folders", "items"], "readwrite");
+          items.forEach(it => tx.objectStore("items").delete(it.id));
+          tx.objectStore("folders").delete(folderId);
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      };
+
+      const listItems = async (folderId) => {
+        if (!folderId) return [];
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("items", "readonly");
+          const req = tx.objectStore("items").index("folderId").getAll(folderId);
+          req.onsuccess = () => resolve((req.result || []).sort((a,b) => (b.createdAt||0) - (a.createdAt||0)));
+          req.onerror = () => reject(req.error);
+          tx.oncomplete = () => db.close();
+        });
+      };
+
+      const addItem = async ({ folderId, section, title, type, blob }) => {
+        const db = await open();
+        const rec = { id: "itm_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), folderId, section, title, type, blob, createdAt: Date.now() };
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("items", "readwrite");
+          tx.objectStore("items").add(rec);
+          tx.oncomplete = () => { db.close(); resolve(rec); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      };
+
+      const renameItem = async (id, title) => {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("items", "readwrite");
+          const store = tx.objectStore("items");
+          const g = store.get(id);
+          g.onsuccess = () => { if (g.result) { g.result.title = title.trim(); store.put(g.result); } };
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      };
+
+      const deleteItem = async (id) => {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("items", "readwrite");
+          tx.objectStore("items").delete(id);
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      };
+
+      const moveItemToFolder = async (itemId, targetFolderId) => {
+        const db = await open();
+        const target = await new Promise((resolve) => {
+          const req = db.transaction("folders", "readonly").objectStore("folders").get(targetFolderId);
+          req.onsuccess = () => resolve(req.result || null);
+        });
+        if (!target) { db.close(); throw new Error("المجلد الهدف غير موجود"); }
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction("items", "readwrite");
+          const store = tx.objectStore("items");
+          const g = store.get(itemId);
+          g.onsuccess = () => {
+            if (!g.result) return;
+            g.result.previousFolderId = g.result.folderId;
+            g.result.folderId = targetFolderId;
+            g.result.section = target.section;
+            g.result.movedAt = Date.now();
+            store.put(g.result);
+          };
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      };
+
+      return { open, trackUrl, revokeAll, listFolders, createFolder, renameFolder, deleteFolderCascade, listItems, addItem, renameItem, deleteItem, moveItemToFolder };
+    })();
+
+    const store = {
+      read(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; }
+      },
+      write(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+      }
+    };
+
+    let entries = store.read("hafez_entries", []);
+    let phrases = store.read("hafez_phrases", [
+      { id: "p1", text: "Keep going, every small step counts.", lang: "en-US" },
+      { id: "p2", text: "صبور باش و ادامه بده.", lang: "fa-IR" }
+    ]);
+    let tasks = store.read("hafez_tasks", []);
+    let activeAlarmTask = null;
+
+    function checkPinLock() {
+      const savedPin = localStorage.getItem("hafez_pin_hash");
+      const unlocked = sessionStorage.getItem("hafez_unlocked") === "1";
+      document.getElementById("pinLockScreen").style.display = (savedPin && !unlocked) ? "flex" : "none";
+    }
+    function simpleHash(pin) {
+      let h = 0;
+      for (let i = 0; i < pin.length; i++) h = ((h << 5) - h) + pin.charCodeAt(i);
+      return String(h);
+    }
+    function openPinSetup() {
+      const next = prompt("أدخل رمز PIN جديد (أو اتركه فارغاً لإلغاء القفل):");
+      if (next === null) return;
+      if (!next.trim()) {
+        localStorage.removeItem("hafez_pin_hash");
+        sessionStorage.removeItem("hafez_unlocked");
+        alert("تم إلغاء رمز PIN.");
+        return;
+      }
+      localStorage.setItem("hafez_pin_hash", simpleHash(next.trim()));
+      sessionStorage.setItem("hafez_unlocked", "1");
+      alert("تم حفظ رمز PIN.");
+    }
+    function lockAppNow() {
+      sessionStorage.removeItem("hafez_unlocked");
+      checkPinLock();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function resolveSurahNumber(raw) {
+      const q = (raw || "").trim();
+      const num = parseInt(q, 10);
+      if (num >= 1 && num <= 114) return num;
+      const entry = Object.entries(SURAH_NAMES).find(([, name]) => q.includes(name));
+      return entry ? Number(entry[0]) : null;
+    }
+
+    async function fetchAndSaveSurah() {
+      const raw = document.getElementById("surahQueryInput").value;
+      const num = resolveSurahNumber(raw);
+      const reciterKey = document.getElementById("reciterSelect").value;
+      const reciter = RECITERS[reciterKey] || RECITERS.minshawi_murattal;
+
+      if (!num) {
+        alert("اكتب اسم سورة معروفة (مثل: الواقعة) أو رقمها من 1 إلى 114.");
+        return;
+      }
+      document.getElementById("appStatus").textContent = `جاري جلب السورة رقم ${num} بصوت ${reciter.label}...`;
+      let text = `سورة رقم ${num}`;
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/${reciter.edition}`);
+        const data = await res.json();
+        if (data?.data?.ayahs) {
+          text = data.data.ayahs.map(a => a.text).join(" ﴿" + "﴾ ");
+        }
+      } catch (_) {}
+
+      const title = `سورة ${SURAH_NAMES[num] || num} — ${reciter.label}`;
+      entries.unshift({ id: "e_" + Date.now(), title, body: text, lang: "ar-SA", surahNum: num, reciterKey });
+      store.write("hafez_entries", entries);
+      document.getElementById("surahQueryInput").value = "";
+      renderEntries();
+      HafezAudio.playUrls(reciter.urls(num), title, text.slice(0, 600));
+    }
+
+    function addTextEntry() {
+      const title = document.getElementById("noteTitleInput").value.trim() || "مرجع محفوظ";
+      const body = document.getElementById("noteBodyInput").value.trim();
+      const lang = document.getElementById("noteLangSelect").value;
+      if (!body) return;
+      entries.unshift({ id: "e_" + Date.now(), title, body, lang });
+      store.write("hafez_entries", entries);
+      document.getElementById("noteTitleInput").value = "";
+      document.getElementById("noteBodyInput").value = "";
+      renderEntries();
+    }
+
+    function renderEntries() {
+      const box = document.getElementById("entriesList");
+      if (!entries.length) { box.innerHTML = `<div class="card muted">لا توجد عناصر بعد.</div>`; return; }
+      box.innerHTML = "";
+      entries.forEach(e => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        const top = document.createElement("div");
+        top.className = "row";
+        top.style.justifyContent = "space-between";
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = e.title;
+        const actions = document.createElement("div");
+        actions.className = "row";
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.textContent = "تشغيل";
+        playBtn.addEventListener("click", () => playEntry(e.id));
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => deleteEntry(e.id));
+        actions.append(playBtn, delBtn);
+        top.append(titleEl, actions);
+
+        const bodyEl = document.createElement("p");
+        bodyEl.style.cssText = "margin-top:8px;line-height:1.9;max-height:140px;overflow:auto;";
+        bodyEl.textContent = e.body;
+        row.append(top, bodyEl);
+        box.appendChild(row);
+      });
+    }
+
+    function playEntry(id) {
+      const e = entries.find(x => x.id === id);
+      if (!e) return;
+      if (e.surahNum) {
+        const rec = RECITERS[e.reciterKey || document.getElementById("reciterSelect").value] || RECITERS.minshawi_murattal;
+        HafezAudio.playUrls(rec.urls(e.surahNum), e.title, e.body.slice(0, 600));
+      } else {
+        HafezAudio.speak(e.body, e.lang || "ar-SA", e.title);
+      }
+    }
+
+    function deleteEntry(id) {
+      entries = entries.filter(x => x.id !== id);
+      store.write("hafez_entries", entries);
+      renderEntries();
+    }
+
+    const SECTION_UI = {
+      images: { selectId: "imgFolderSelect", gridId: "imagesGrid", prefixId: "imgTitlePrefix", defaultName: "ملف صور عام" },
+      video:  { selectId: "vidFolderSelect", gridId: "videosGrid", prefixId: "vidTitlePrefix", defaultName: "ملف فيديو عام" },
+      audio:  { selectId: "audFolderSelect", gridId: "audiosList", prefixId: null,             defaultName: "ملف صوت عام" }
+    };
+
+    async function ensureDefaultFolders() {
+      for (const [sec, cfg] of Object.entries(SECTION_UI)) {
+        let list = await MediaDB.listFolders(sec);
+        if (!list.length) await MediaDB.createFolder(sec, cfg.defaultName);
+        list = await MediaDB.listFolders(sec);
+        const sel = document.getElementById(cfg.selectId);
+        const prev = sel.value;
+        sel.innerHTML = list.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join("");
+        if (prev && list.some(f => f.id === prev)) sel.value = prev;
+        await refreshMediaSection(sec);
+      }
+    }
+
+    async function createSectionFolder(section) {
+      const name = prompt("اكتب اسم الملف الجديد:");
+      if (!name || !name.trim()) return;
+      const created = await MediaDB.createFolder(section, name);
+      await ensureDefaultFolders();
+      document.getElementById(SECTION_UI[section].selectId).value = created.id;
+      await refreshMediaSection(section);
+    }
+
+    async function renameSectionFolder(section) {
+      const sel = document.getElementById(SECTION_UI[section].selectId);
+      if (!sel.value) return;
+      const name = prompt("اكتب الاسم الجديد للملف:");
+      if (!name || !name.trim()) return;
+      await MediaDB.renameFolder(sel.value, name);
+      await ensureDefaultFolders();
+    }
+
+    async function deleteSectionFolder(section) {
+      const sel = document.getElementById(SECTION_UI[section].selectId);
+      if (!sel.value) return;
+      if (!confirm("حذف الملف وجميع العناصر بداخله؟")) return;
+      await MediaDB.deleteFolderCascade(sel.value);
+      await ensureDefaultFolders();
+    }
+
+    async function uploadToSection(section, input) {
+      const sel = document.getElementById(SECTION_UI[section].selectId);
+      const folderId = sel.value;
+      const prefixEl = SECTION_UI[section].prefixId ? document.getElementById(SECTION_UI[section].prefixId) : null;
+      const prefix = prefixEl ? prefixEl.value.trim() : "";
+      const files = Array.from(input.files || []);
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const title = prefix ? `${prefix} (${i + 1})` : f.name.replace(/\.[^.]+$/, "");
+        await MediaDB.addItem({ folderId, section, title, type: section, blob: f });
+      }
+      input.value = "";
+      await refreshMediaSection(section);
+    }
+
+    async function refreshMediaSection(section) {
+      const cfg = SECTION_UI[section];
+      const folderId = document.getElementById(cfg.selectId).value;
+      const grid = document.getElementById(cfg.gridId);
+      MediaDB.revokeAll();
+      grid.innerHTML = "";
+      const items = await MediaDB.listItems(folderId);
+      const allSectionFolders = await MediaDB.listFolders(section);
+
+      for (const item of items) {
+        const card = document.createElement("div");
+        card.className = "media-card";
+        const url = MediaDB.trackUrl(item.blob);
+
+        if (section === "images") {
+          const img = document.createElement("img");
+          img.src = url;
+          img.onclick = () => openLightbox(url, item.title);
+          card.appendChild(img);
+        } else if (section === "video") {
+          const v = document.createElement("video");
+          v.src = url;
+          v.controls = true;
+          card.appendChild(v);
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "تشغيل في المشغل الموحد";
+          btn.onclick = () => HafezAudio.playBlob(item.blob, item.title);
+          card.appendChild(btn);
+        }
+
+        const title = document.createElement("div");
+        title.style.fontWeight = "700";
+        title.textContent = item.title;
+
+        const actions = document.createElement("div");
+        actions.className = "row";
+
+        const moveBtn = document.createElement("button");
+        moveBtn.className = "ghost";
+        moveBtn.type = "button";
+        moveBtn.textContent = "نقل";
+        moveBtn.onclick = async () => {
+          const targets = allSectionFolders.filter(f => f.id !== folderId);
+          if (!targets.length) return alert("أنشئ ملفاً آخر أولاً للنقل إليه.");
+          const menu = targets.map((f, i) => `${i + 1}. ${f.name}`).join("\n");
+          const pick = Number(prompt(`اختر رقم الملف الهدف:\n${menu}`)) - 1;
+          if (isNaN(pick) || !targets[pick]) return;
+          await MediaDB.moveItemToFolder(item.id, targets[pick].id);
+          await refreshMediaSection(section);
+        };
+
+        const renBtn = document.createElement("button");
+        renBtn.className = "ghost";
+        renBtn.type = "button";
+        renBtn.textContent = "تسمية";
+        renBtn.onclick = async () => {
+          const next = prompt("الاسم الجديد:", item.title);
+          if (!next || !next.trim()) return;
+          await MediaDB.renameItem(item.id, next);
+          await refreshMediaSection(section);
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger";
+        delBtn.type = "button";
+        delBtn.textContent = "حذف";
+        delBtn.onclick = async () => {
+          if (!confirm("حذف العنصر؟")) return;
+          await MediaDB.deleteItem(item.id);
+          await refreshMediaSection(section);
+        };
+
+        actions.append(moveBtn, renBtn, delBtn);
+        card.append(title, actions);
+        grid.appendChild(card);
+      }
+    }
+
+    let recorder = null, recChunks = [];
+    async function toggleVoiceRecording() {
+      const btn = document.getElementById("recToggleBtn");
+      if (!recorder || recorder.state === "inactive") {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = [];
+          recorder = new MediaRecorder(stream);
+          recorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+          recorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(recChunks, { type: "audio/webm" });
+            const folderId = document.getElementById("audFolderSelect").value;
+            await MediaDB.addItem({ folderId, section: "audio", title: "تسجيل " + new Date().toLocaleTimeString("ar"), type: "audio", blob });
+            await refreshMediaSection("audio");
+          };
+          recorder.start();
+          btn.textContent = "إيقاف التسجيل";
+        } catch (_) { alert("تعذر الوصول إلى الميكروفون."); }
+      } else {
+        recorder.stop();
+        btn.textContent = "بدء تسجيل";
+      }
+    }
+
+    function addPhrase() {
+      const text = document.getElementById("phraseTextInput").value.trim();
+      const lang = document.getElementById("phraseLangSelect").value;
+      if (!text) return;
+      phrases.unshift({ id: "p_" + Date.now(), text, lang });
+      store.write("hafez_phrases", phrases);
+      document.getElementById("phraseTextInput").value = "";
+      renderPhrases();
+      HafezAudio.speak(text, lang, text);
+    }
+    function renderPhrases() {
+      const box = document.getElementById("phrasesList");
+      box.innerHTML = "";
+      phrases.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "item-row row";
+        row.style.justifyContent = "space-between";
+        const info = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = p.text;
+        const span = document.createElement("span");
+        span.className = "muted";
+        span.textContent = ` (${p.lang})`;
+        info.append(strong, span);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "نطق";
+        btn.addEventListener("click", () => HafezAudio.speak(p.text, p.lang, p.text));
+        row.append(info, btn);
+        box.appendChild(row);
+      });
+    }
+    function addTask() {
+      const title = document.getElementById("taskTitleInput").value.trim();
+      const time = document.getElementById("taskTimeInput").value;
+      const voiceAlert = document.getElementById("taskVoiceAlertInput").checked;
+      if (!title) return;
+      tasks.unshift({ id: "t_" + Date.now(), title, time, voiceAlert, done: false, lastAlertKey: "" });
+      store.write("hafez_tasks", tasks);
+      document.getElementById("taskTitleInput").value = "";
+      renderTasks();
+    }
+    function renderTasks() {
+      const box = document.getElementById("tasksList");
+      box.innerHTML = "";
+      tasks.forEach(t => {
+        const row = document.createElement("div");
+        row.className = "item-row row";
+        row.style.justifyContent = "space-between";
+
+        const left = document.createElement("div");
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = Boolean(t.done);
+        chk.addEventListener("change", () => toggleTask(t.id));
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = ` ${t.title} `;
+        const meta = document.createElement("span");
+        meta.className = "muted";
+        meta.textContent = `${t.time || ""} ${t.voiceAlert ? "• صوت تلقائي" : ""}`;
+        left.append(chk, titleEl, meta);
+
+        const actions = document.createElement("div");
+        actions.className = "row";
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "ghost";
+        toggleBtn.textContent = t.voiceAlert ? "تعطيل التنبيه" : "تفعيل التنبيه";
+        toggleBtn.addEventListener("click", () => toggleTaskVoiceAlert(t.id));
+
+        const readBtn = document.createElement("button");
+        readBtn.type = "button";
+        readBtn.textContent = "قراءة";
+        readBtn.addEventListener("click", () => HafezAudio.speak(`تنبيه مهمة: ${t.title}`, "ar-SA", "مهمة"));
+
+        actions.append(toggleBtn, readBtn);
+        row.append(left, actions);
+        box.appendChild(row);
+      });
+    }
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      store.write("hafez_tasks", tasks);
+      renderTasks();
+    }
+    function toggleTaskVoiceAlert(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, voiceAlert: !t.voiceAlert, lastAlertKey: "" } : t);
+      store.write("hafez_tasks", tasks);
+      renderTasks();
+    }
+
+    async function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        document.getElementById("alarmPermissionStatus").textContent = "المتصفح لا يدعم إشعارات النظام؛ سيعمل التنبيه الصوتي واللافتة داخل التطبيق.";
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      document.getElementById("alarmPermissionStatus").textContent =
+        perm === "granted" ? "تم تفعيل إشعارات المتصفح والتنبيه الصوتي التلقائي." : "تم رفض الإشعارات؛ سيعمل التنبيه الصوتي واللافتة داخل التطبيق.";
+    }
+
+    function triggerTaskAlarm(task, alertKey) {
+      activeAlarmTask = task;
+      tasks = tasks.map(t => t.id === task.id ? { ...t, lastAlertKey: alertKey } : t);
+      store.write("hafez_tasks", tasks);
+
+      document.getElementById("alarmToastTitle").textContent = `حان وقت المهمة: ${task.title}`;
+      document.getElementById("alarmToastTime").textContent = `الموعد: ${task.time}`;
+      document.getElementById("alarmToast").style.display = "flex";
+
+      HafezAudio.speak(`حان الآن موعد مهمة: ${task.title}`, "ar-SA", `تنبيه: ${task.title}`);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification("تنبيه حافظتي", { body: `${task.title} (${task.time})` }); } catch (_) {}
+      }
+    }
+
+    function replayCurrentAlarm() {
+      if (!activeAlarmTask) return;
+      HafezAudio.speak(`حان الآن موعد مهمة: ${activeAlarmTask.title}`, "ar-SA", `تنبيه: ${activeAlarmTask.title}`);
+    }
+
+    function dismissAlarmToast() {
+      document.getElementById("alarmToast").style.display = "none";
+    }
+
+    function checkScheduledTaskAlarms() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const nowHm = `${hh}:${mm}`;
+      const alertKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}-${nowHm}`;
+
+      let changed = false;
+      for (const task of tasks) {
+        if (!task.done && task.voiceAlert && task.time === nowHm && task.lastAlertKey !== alertKey) {
+          triggerTaskAlarm(task, alertKey);
+          changed = true;
+        }
+      }
+      if (changed) renderTasks();
+    }
+
+    function ingestSocialContent(incomingText = "") {
+      const val = (incomingText || document.getElementById("socialInput").value || "").trim();
+      if (!val) return;
+      entries.unshift({ id: "e_" + Date.now(), title: "مشاركة واردة", body: val, lang: "ar-SA" });
+      store.write("hafez_entries", entries);
+      document.getElementById("socialInput").value = "";
+      renderEntries();
+      alert("تم حفظ المشاركة في المكتبة.");
+    }
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("socialInput").value = text;
+      } catch (_) { alert("اسمح بالوصول إلى الحافظة أو الصق يدوياً."); }
+    }
+    function buildManifestJson() {
+      return JSON.stringify({
+        name: "حافظتي — تطبيق الحفظ والوسائط",
+        short_name: "حافظتي",
+        lang: "ar",
+        dir: "rtl",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#064e3b",
+        theme_color: "#064e3b",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23064e3b'/%3E%3Cpath fill='%23f4f7f5' d='M140 116h232c18 0 32 14 32 32v248l-148-68-148 68V148c0-18 14-32 32-32z'/%3E%3C/svg%3E",
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ],
+        share_target: { action: "./", method: "GET", params: { title: "share_title", text: "share_text", url: "share_url" } }
+      }, null, 2);
+    }
+    function buildServiceWorkerJs() {
+      return `const CACHE_NAME = "hafezati-v1";\nconst ASSETS = ["./", "./index.html", "./manifest.json"];\nself.addEventListener("install", e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {})); self.skipWaiting(); });\nself.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });\nself.addEventListener("fetch", e => { if (e.request.method !== "GET") return; e.respondWith(caches.match(e.request).then(cached => cached || fetch(e.request).catch(() => cached))); });`;
+    }
+    function downloadFile(name, content, mime = "application/json") {
+      const url = URL.createObjectURL(new Blob([content], { type: mime }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({ entries, phrases, tasks, exportedAt: new Date().toISOString() }, null, 2);
+      downloadFile("hafezati-backup.json", data, "application/json");
+    }
+
+    function openLightbox(src, caption) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxCaption").textContent = caption || "";
+      document.getElementById("lightbox").style.display = "flex";
+    }
+    function closeLightbox() { document.getElementById("lightbox").style.display = "none"; }
+
+    function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      document.getElementById("pinUnlockBtn").addEventListener("click", () => {
+        const val = document.getElementById("pinUnlockInput").value.trim();
+        if (simpleHash(val) === localStorage.getItem("hafez_pin_hash")) {
+          sessionStorage.setItem("hafez_unlocked", "1");
+          document.getElementById("pinUnlockMsg").textContent = "";
+          checkPinLock();
+        } else {
+          document.getElementById("pinUnlockMsg").textContent = "رمز PIN غير صحيح.";
+        }
+      });
+      checkPinLock();
+
+      const params = new URLSearchParams(location.search);
+      const shared = [params.get("share_title"), params.get("share_text"), params.get("share_url")].filter(Boolean).join(" — ");
+      if (shared) ingestSocialContent(shared);
+
+      window.addEventListener("message", (e) => {
+        if (e.data && typeof e.data.shareText === "string") ingestSocialContent(e.data.shareText);
+      });
+
+      document.getElementById("pwaPreview").textContent = buildManifestJson();
+      renderEntries();
+      renderPhrases();
+      renderTasks();
+      await ensureDefaultFolders();
+
+      checkScheduledTaskAlarms();
+      setInterval(checkScheduledTaskAlarms, 15000);
+    });
+  </script>
+</body>
+</html>
